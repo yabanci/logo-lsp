@@ -25,8 +25,10 @@ public final class Lexer {
             if (c == ']') { out.add(single(TokenType.RBRACKET, 1)); advance(); continue; }
             if (c == '+') { out.add(single(TokenType.PLUS, 1)); advance(); continue; }
             if (c == '-') {
-                if (pos + 1 < src.length() && Character.isDigit(src.charAt(pos + 1))
-                        && (out.isEmpty() || canPrecedeUnary(out.get(out.size() - 1).type()))) {
+                // '-N' is a negative number iff preceded by whitespace (or BOF) and followed by digit.
+                boolean precededBySpace = pos == 0 || Character.isWhitespace(src.charAt(pos - 1));
+                boolean followedByDigit = pos + 1 < src.length() && Character.isDigit(src.charAt(pos + 1));
+                if (precededBySpace && followedByDigit) {
                     out.add(readNumber());
                 } else {
                     out.add(single(TokenType.MINUS, 1)); advance();
@@ -56,13 +58,6 @@ public final class Lexer {
         }
         out.add(new Token(TokenType.EOF, "", pos, 0, line, col));
         return out;
-    }
-
-    private static boolean canPrecedeUnary(TokenType t) {
-        return switch (t) {
-            case NUMBER, WORD, VARIABLE, STRING_LITERAL, RBRACKET -> false;
-            default -> true;
-        };
     }
 
     private Token readNumber() {
