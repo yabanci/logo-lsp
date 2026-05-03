@@ -17,7 +17,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.eclipse.lsp4j:lsp4j:0.23.1")
+    implementation("org.eclipse.lsp4j:org.eclipse.lsp4j:0.21.2")
     testImplementation(platform("org.junit:junit-bom:5.10.2"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
