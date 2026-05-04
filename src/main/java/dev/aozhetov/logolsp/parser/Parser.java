@@ -171,7 +171,7 @@ public final class Parser {
             error("expected '['", peek());
             return List.of();
         }
-        advance(); // [
+        Token open = advance(); // [
         skipNewlines();
         List<Statement> body = new ArrayList<>();
         while (!atEnd() && peek().type() != TokenType.RBRACKET) {
@@ -179,7 +179,11 @@ public final class Parser {
             if (s != null) body.add(s);
             skipNewlines();
         }
-        consumeIfPresent(TokenType.RBRACKET);
+        if (peek().type() != TokenType.RBRACKET) {
+            error("expected ']' to close block opened at offset " + open.offset(), peek());
+        } else {
+            advance();
+        }
         return body;
     }
 
