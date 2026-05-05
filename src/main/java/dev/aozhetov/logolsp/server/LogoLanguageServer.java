@@ -22,6 +22,12 @@ public final class LogoLanguageServer implements LanguageServer, LanguageClientA
     public CompletableFuture<InitializeResult> initialize(InitializeParams params) {
         ServerCapabilities cap = new ServerCapabilities();
         cap.setTextDocumentSync(TextDocumentSyncKind.Full);
+
+        SemanticTokensWithRegistrationOptions stOpts = new SemanticTokensWithRegistrationOptions();
+        stOpts.setLegend(dev.aozhetov.logolsp.features.SemanticTokensProvider.legend());
+        stOpts.setFull(true);
+        cap.setSemanticTokensProvider(stOpts);
+
         InitializeResult res = new InitializeResult(cap, new ServerInfo("logo-lsp", "0.1.0"));
         return CompletableFuture.completedFuture(res);
     }

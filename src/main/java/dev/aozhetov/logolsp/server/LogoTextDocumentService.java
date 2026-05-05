@@ -6,6 +6,7 @@ import org.eclipse.lsp4j.services.LanguageClient;
 import org.eclipse.lsp4j.services.TextDocumentService;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 public final class LogoTextDocumentService implements TextDocumentService {
 
@@ -39,6 +40,14 @@ public final class LogoTextDocumentService implements TextDocumentService {
 
     @Override
     public void didSave(DidSaveTextDocumentParams params) { /* no-op */ }
+
+    @Override
+    public CompletableFuture<SemanticTokens> semanticTokensFull(SemanticTokensParams params) {
+        return CompletableFuture.supplyAsync(() ->
+                registry.get(params.getTextDocument().getUri())
+                        .map(dev.aozhetov.logolsp.features.SemanticTokensProvider::compute)
+                        .orElseGet(() -> new SemanticTokens(List.of())));
+    }
 
     private void publishDiagnostics(String uri) {
         if (client == null) return;
