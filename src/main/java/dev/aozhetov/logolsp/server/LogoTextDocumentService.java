@@ -64,6 +64,9 @@ public final class LogoTextDocumentService implements TextDocumentService {
 
     private void publishDiagnostics(String uri) {
         if (client == null) return;
-        client.publishDiagnostics(new PublishDiagnosticsParams(uri, List.of()));
+        var doc = registry.get(uri).orElse(null);
+        if (doc == null) return;
+        var diags = dev.aozhetov.logolsp.features.DiagnosticsProvider.compute(doc);
+        client.publishDiagnostics(new PublishDiagnosticsParams(uri, diags));
     }
 }
