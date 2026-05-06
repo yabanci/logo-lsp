@@ -1,0 +1,9 @@
+to petal :size
+  repeat 36 [ fd :size rt 10 ]
+end
+
+to flower :size
+  repeat 8 [ petal :size rt 45 ]
+end
+
+flower 50

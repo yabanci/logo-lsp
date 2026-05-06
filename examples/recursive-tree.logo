@@ -1,0 +1,12 @@
+to tree :depth :size
+  if :depth = 0 [ stop ]
+  fd :size
+  rt 30
+  tree :depth - 1 :size / 2
+  lt 60
+  tree :depth - 1 :size / 2
+  rt 30
+  bk :size
+end
+
+tree 5 80
