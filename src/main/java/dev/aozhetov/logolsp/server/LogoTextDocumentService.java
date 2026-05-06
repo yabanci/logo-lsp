@@ -2,6 +2,7 @@ package dev.aozhetov.logolsp.server;
 
 import dev.aozhetov.logolsp.analysis.DocumentRegistry;
 import org.eclipse.lsp4j.*;
+import org.eclipse.lsp4j.jsonrpc.messages.Either;
 import org.eclipse.lsp4j.services.LanguageClient;
 import org.eclipse.lsp4j.services.TextDocumentService;
 
@@ -47,6 +48,18 @@ public final class LogoTextDocumentService implements TextDocumentService {
                 registry.get(params.getTextDocument().getUri())
                         .map(dev.aozhetov.logolsp.features.SemanticTokensProvider::compute)
                         .orElseGet(() -> new SemanticTokens(List.of())));
+    }
+
+    @Override
+    public CompletableFuture<Either<List<? extends Location>, List<? extends LocationLink>>>
+            definition(DefinitionParams params) {
+        return CompletableFuture.supplyAsync(() -> {
+            var doc = registry.get(params.getTextDocument().getUri()).orElse(null);
+            if (doc == null) return Either.forLeft(List.of());
+            int offset = doc.positions().toOffset(params.getPosition());
+            var locs = dev.aozhetov.logolsp.features.DefinitionProvider.resolve(doc, offset);
+            return Either.forLeft(locs);
+        });
     }
 
     private void publishDiagnostics(String uri) {
