@@ -9,6 +9,7 @@ import org.eclipse.lsp4j.SemanticTokensLegend;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public final class SemanticTokensProvider {
 
@@ -25,6 +26,7 @@ public final class SemanticTokensProvider {
         List<Token> tokens = new Lexer(doc.source()).lex();
         List<int[]> emit = new ArrayList<>();
         boolean expectProcName = false;
+        boolean inParamList = false;
         for (Token t : tokens) {
             int typeIdx = -1;
             int modBits = 0;
@@ -32,8 +34,9 @@ public final class SemanticTokensProvider {
                 case NUMBER -> typeIdx = TYPES.indexOf("number");
                 case STRING_LITERAL -> typeIdx = TYPES.indexOf("string");
                 case PLUS, MINUS, STAR, SLASH, EQ, LT, GT, LE, GE -> typeIdx = TYPES.indexOf("operator");
-                case TO -> { typeIdx = TYPES.indexOf("keyword"); expectProcName = true; }
-                case END -> typeIdx = TYPES.indexOf("keyword");
+                case TO -> { typeIdx = TYPES.indexOf("keyword"); expectProcName = true; inParamList = false; }
+                case END -> { typeIdx = TYPES.indexOf("keyword"); inParamList = false; }
+                case NEWLINE -> { expectProcName = false; inParamList = false; }
                 case VARIABLE -> {
                     String n = t.text().substring(1);
                     String enclosing = enclosingProcAt(doc, t.offset());
@@ -41,19 +44,24 @@ public final class SemanticTokensProvider {
                     typeIdx = v.isPresent() && v.get().isParameter()
                             ? TYPES.indexOf("parameter")
                             : TYPES.indexOf("variable");
+                    if (inParamList) modBits = 1;
                 }
                 case WORD -> {
                     if (expectProcName) {
                         typeIdx = TYPES.indexOf("function");
                         modBits = 1;
                         expectProcName = false;
-                    } else if (isKeywordWord(t.text())) {
-                        typeIdx = TYPES.indexOf("keyword");
-                    } else if (doc.symbols().lookupProc(t.text()).isPresent()) {
-                        typeIdx = TYPES.indexOf("function");
+                        inParamList = true;
+                    } else {
+                        inParamList = false;
+                        if (isKeywordWord(t.text())) {
+                            typeIdx = TYPES.indexOf("keyword");
+                        } else if (doc.symbols().lookupProc(t.text()).isPresent()) {
+                            typeIdx = TYPES.indexOf("function");
+                        }
                     }
                 }
-                default -> {}
+                default -> { inParamList = false; }
             }
             if (typeIdx >= 0) {
                 Position p = doc.positions().toPosition(t.offset());
@@ -78,7 +86,7 @@ public final class SemanticTokensProvider {
     }
 
     private static boolean isKeywordWord(String text) {
-        return switch (text.toLowerCase()) {
+        return switch (text.toLowerCase(Locale.ROOT)) {
             case "repeat", "if", "ifelse", "make", "output", "stop", "and", "or", "not" -> true;
             default -> false;
         };

@@ -43,4 +43,10 @@ class DiagnosticsTest {
         List<Diagnostic> d = diag("to broken fd 10\n");
         assertThat(d).extracting(x -> x.getCode().getLeft()).contains("LOGO001");
     }
+
+    @Test
+    void boolean_words_and_or_are_known_builtins() {
+        List<Diagnostic> d = diag("if and 1 1 [ fd 10 ]");
+        assertThat(d).extracting(x -> x.getCode().getLeft()).doesNotContain("LOGO002");
+    }
 }

@@ -21,7 +21,9 @@ public final class Builtins {
             Map.entry("ht", 0), Map.entry("hideturtle", 0),
             Map.entry("st", 0), Map.entry("showturtle", 0),
             Map.entry("print", 1), Map.entry("pr", 1),
-            Map.entry("not", 1)
+            Map.entry("not", 1),
+            Map.entry("and", 2),
+            Map.entry("or", 2)
     );
 
     public static final Map<String, String> DOCS = Map.<String, String>ofEntries(

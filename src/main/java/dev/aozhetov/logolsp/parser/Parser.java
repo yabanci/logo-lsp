@@ -4,6 +4,7 @@ import dev.aozhetov.logolsp.parser.ast.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public final class Parser {
     private final List<Token> tokens;
@@ -86,7 +87,7 @@ public final class Parser {
     private Statement parseStatement() {
         Token t = peek();
         if (t.type() == TokenType.WORD) {
-            String name = t.text().toLowerCase();
+            String name = t.text().toLowerCase(Locale.ROOT);
             switch (name) {
                 case "repeat" -> { return parseRepeat(); }
                 case "if" -> { return parseIf(); }
