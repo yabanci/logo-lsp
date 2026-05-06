@@ -28,6 +28,7 @@ public final class LogoLanguageServer implements LanguageServer, LanguageClientA
         stOpts.setFull(true);
         cap.setSemanticTokensProvider(stOpts);
         cap.setDefinitionProvider(true);
+        cap.setHoverProvider(true);
 
         InitializeResult res = new InitializeResult(cap, new ServerInfo("logo-lsp", "0.1.0"));
         return CompletableFuture.completedFuture(res);

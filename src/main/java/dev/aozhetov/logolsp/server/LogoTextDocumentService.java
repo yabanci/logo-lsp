@@ -51,6 +51,16 @@ public final class LogoTextDocumentService implements TextDocumentService {
     }
 
     @Override
+    public CompletableFuture<Hover> hover(HoverParams params) {
+        return CompletableFuture.supplyAsync(() -> {
+            var doc = registry.get(params.getTextDocument().getUri()).orElse(null);
+            if (doc == null) return null;
+            int offset = doc.positions().toOffset(params.getPosition());
+            return dev.aozhetov.logolsp.features.HoverProvider.hover(doc, offset);
+        });
+    }
+
+    @Override
     public CompletableFuture<Either<List<? extends Location>, List<? extends LocationLink>>>
             definition(DefinitionParams params) {
         return CompletableFuture.supplyAsync(() -> {
