@@ -44,4 +44,20 @@ class SemanticTokensTest {
         SemanticTokens st = compute("");
         assertThat(st.getData()).isEmpty();
     }
+
+    @Test
+    void parameter_declaration_carries_declaration_modifier() {
+        // "to square :side end" — :side is a parameter declaration
+        SemanticTokens st = compute("to square :side end");
+        // Walk the data: 5 ints per token, modifier bits at index 4
+        // Find the entry whose type index is 'parameter' (idx 2) — its modifier should be 1.
+        boolean sawParamDecl = false;
+        for (int i = 0; i < st.getData().size(); i += 5) {
+            if (st.getData().get(i + 3) == 2 && st.getData().get(i + 4) == 1) {
+                sawParamDecl = true;
+                break;
+            }
+        }
+        assertThat(sawParamDecl).isTrue();
+    }
 }
