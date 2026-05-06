@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+JAR="$HERE/../target/logo-lsp-0.1.0-all.jar"
+if [ ! -f "$JAR" ]; then
+  echo "logo-lsp: shaded jar not found at $JAR — build first with ./mvnw package" >&2
+  exit 1
+fi
+exec java -jar "$JAR" "$@"

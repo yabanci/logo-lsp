@@ -38,20 +38,21 @@ deliberate simplification.
 Requires JDK 21.
 
 ```bash
-./gradlew build
+./mvnw verify
 ```
 
-Tests: `./gradlew test`.
-Distribution scripts: `./gradlew installDist` produces `build/install/logo-lsp/bin/logo-lsp`.
+This compiles, runs tests, and produces a self-contained shaded jar at
+`target/logo-lsp-0.1.0-all.jar`. Run only the tests with `./mvnw test`.
 
 ## Run
 
 The server speaks LSP over stdio:
 
 ```bash
-./gradlew run
-# or, after installDist:
-./build/install/logo-lsp/bin/logo-lsp
+./mvnw package -DskipTests
+./bin/logo-lsp
+# or directly:
+java -jar target/logo-lsp-0.1.0-all.jar
 ```
 
 ## Connect to an LSP client
@@ -62,9 +63,9 @@ The server speaks LSP over stdio:
 2. **File → New → Language Server**.
 3. Set:
    - **Name**: LOGO
-   - **Command**: `<path-to-repo>/logo-lsp/build/install/logo-lsp/bin/logo-lsp`
+   - **Command**: `<path-to-repo>/logo-lsp/bin/logo-lsp`
    - **Mappings → File name patterns**: `*.logo`
-4. Run `./gradlew installDist` once before first use.
+4. Run `./mvnw package -DskipTests` once before first use.
 5. Open any `.logo` file (try `examples/square.logo`).
 
 ### Helix
@@ -79,7 +80,7 @@ file-types = ["logo"]
 language-servers = ["logo-lsp"]
 
 [language-server.logo-lsp]
-command = "/abs/path/build/install/logo-lsp/bin/logo-lsp"
+command = "/abs/path/logo-lsp/bin/logo-lsp"
 ```
 
 ## Architecture
@@ -150,7 +151,7 @@ command = "/abs/path/build/install/logo-lsp/bin/logo-lsp"
 
 ## Testing
 
-`./gradlew test` runs the JUnit 5 + AssertJ suite covering:
+`./mvnw test` runs the JUnit 5 + AssertJ suite covering:
 
 - `parser/` — tokenization, every grammar production, error recovery on
   malformed inputs.
@@ -166,8 +167,9 @@ CI runs the same suite on every push and pull request via GitHub Actions
 
 ```
 logo-lsp/
-├── build.gradle.kts
-├── settings.gradle.kts
+├── pom.xml
+├── mvnw, mvnw.cmd, .mvn/
+├── bin/logo-lsp                    launcher script
 ├── .github/workflows/ci.yml
 ├── examples/                       sample .logo programs
 ├── src/main/java/dev/aozhetov/logolsp/

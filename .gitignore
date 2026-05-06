@@ -1,8 +1,8 @@
 .gradle/
 build/
+target/
 out/
 .idea/
 *.iml
 .DS_Store
-bin/
 commit-helper.sh
